@@ -1,71 +1,75 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SAP — Sapulpa City Replica</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Downtown Sapulpa — 3D Street Explorer</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#07111f;color:#fff;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
-header{position:fixed;inset:0 0 auto 0;height:64px;display:flex;align-items:center;gap:16px;padding:0 18px;background:linear-gradient(90deg,#0b1d33ee,#12365fee);z-index:5;border-bottom:2px solid #e33}
-h1{font-size:24px;margin:0;letter-spacing:2px}h1 span{color:#ffcf4d}.sub{opacity:.85;font-size:13px}
-button{margin-left:auto;background:#e33;color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:bold;cursor:pointer}
-canvas{display:block;width:100vw;height:100vh}
-.badge{position:fixed;left:16px;bottom:16px;background:#000a;border:1px solid #ffffff55;border-radius:14px;padding:10px 14px;z-index:5;font-size:13px;line-height:1.5}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#fff;font-family:Arial,sans-serif}
+#view{position:fixed;inset:0}canvas{display:block}
+#top{position:fixed;z-index:3;top:0;left:0;right:0;padding:12px 16px;background:linear-gradient(#081522ed,transparent);pointer-events:none}
+h1{font-size:19px;letter-spacing:1.5px;margin:0}h1 span{color:#ffc857}.small{font-size:12px;color:#d9e2ec;margin-top:4px}
+#panel{position:fixed;z-index:4;right:12px;top:12px;width:min(300px,42vw);max-height:68vh;overflow:auto;background:#101b29eF;border:1px solid #ffffff35;border-radius:12px;padding:12px;font-size:12px}
+#panel h2{font-size:14px;margin:0 0 8px;color:#ffc857}
+#panel ul{margin:6px 0;padding-left:17px;line-height:1.55}
+#status{position:fixed;z-index:4;left:12px;bottom:12px;max-width:65vw;background:#101b29eF;border:1px solid #ffffff35;border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.45}
+#actions{position:fixed;z-index:5;right:12px;bottom:12px;display:flex;gap:7px}
+button{border:1px solid #ffffff55;border-radius:9px;padding:9px 12px;background:#19324a;color:white;font-weight:bold}
+#loading{position:fixed;z-index:8;inset:0;display:grid;place-items:center;background:#101820;text-align:center;padding:24px}
+#loading.hidden{display:none}
+#cross{position:fixed;z-index:2;left:50%;top:50%;width:8px;height:8px;border:1px solid #fff9;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+#touch{position:fixed;z-index:5;left:12px;bottom:86px;display:none;gap:8px}
+#touch button{width:48px;height:48px;opacity:.82}
+@media(max-width:700px){#panel{top:auto;bottom:82px;right:8px;width:47vw;max-height:42vh}#status{max-width:46vw;bottom:12px;font-size:10px}#touch{display:flex;flex-wrap:wrap;width:156px}#top{padding:10px}h1{font-size:16px}}
 </style></head><body>
-<header><h1>SAP <span>SAPULPA</span></h1><div class="sub">The city replicated • Route 66 • Main Street • Oklahoma</div><button id="mode">Night</button></header>
-<canvas id="c"></canvas>
-<div class="badge"><b>Sapulpa, Oklahoma</b><br>Route 66 runs through town.<br>Main St • Dewey Ave • Lee Ave • Hobson Ave</div>
-<script>
-const cv=document.getElementById('c'),x=cv.getContext('2d');let W,H,night=false,t=0;
-function size(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio}addEventListener('resize',size);size();
-document.getElementById('mode').onclick=e=>{night=!night;e.target.textContent=night?'Day':'Night'};
-// deterministic buildings
-let seed=66;function rnd(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648}
-const buildings=[];for(let i=0;i<420;i++)buildings.push({x:rnd(),y:rnd(),w:.012+rnd()*.035,h:.012+rnd()*.04,c:rnd(),win:rnd()});
-const cars=[];for(let i=0;i<70;i++)cars.push({p:rnd(),lane:i%6,s:.0006+rnd()*.0012,c:['#fff','#ffcf4d','#e33','#4dc3ff','#bbb'][i%5]});
-function road(x1,y1,x2,y2,w,label){
- x.strokeStyle=night?'#222a36':'#3b4656';x.lineWidth=w;x.lineCap='round';x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();
- x.strokeStyle='#f7d154';x.lineWidth=Math.max(2,w*.06);x.setLineDash([18*devicePixelRatio,16*devicePixelRatio]);x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();x.setLineDash([]);
- if(label){x.save();x.translate((x1+x2)/2,(y1+y2)/2);x.rotate(Math.atan2(y2-y1,x2-x1));x.fillStyle='#fff';x.font=`bold ${15*devicePixelRatio}px Arial`;x.textAlign='center';x.shadowColor='#000';x.shadowBlur=6;x.fillText(label,0,-w*.75);x.restore()}
+<div id="view"></div><div id="cross"></div>
+<header id="top"><h1>SAPULPA <span>• DOWNTOWN 3D</span></h1><div class="small">Historic Route 66 · Sapulpa, Oklahoma · Street-level exploration</div></header>
+<aside id="panel"><h2>REAL DOWNTOWN PLACES</h2><div id="places">Loading mapped businesses and landmarks…</div><p style="color:#b8c7d8">Map features are sourced live from OpenStreetMap. The mapped inventory depends on available community mapping data.</p></aside>
+<div id="status"><b>Downtown Sapulpa</b><br>Loading real street and building geometry…<br>Desktop: click world, WASD move, mouse look, Shift run.</div>
+<div id="actions"><button id="night">Night</button><button id="reset">Reset view</button></div>
+<div id="touch"><button data-move="forward">▲</button><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div>
+<div id="loading"><div><h2>Building the real downtown street grid…</h2><p>Fetching mapped roads, building footprints, and named places for Sapulpa, Oklahoma.</p><p id="loadmsg">Connecting to OpenStreetMap…</p></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const host=document.getElementById('view'),status=document.getElementById('status'),placesEl=document.getElementById('places'),load=document.getElementById('loading'),loadmsg=document.getElementById('loadmsg');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bbbd0);scene.fog=new THREE.Fog(0x9bbbd0,260,950);
+const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,1800);camera.position.set(0,1.7,30);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xd9edff,0x5b5142,2));
+const sun=new THREE.DirectionalLight(0xffe2b5,2.1);sun.position.set(-120,180,100);sun.castShadow=true;scene.add(sun);
+const center={lat:35.9980,lon:-96.1140},bounds={south:35.992,north:36.005,west:-96.123,east:-96.103};
+const sx=111320*Math.cos(center.lat*Math.PI/180),sz=111320;
+function project(lat,lon){return {x:(lon-center.lon)*sx,z:-(lat-center.lat)*sz}}
+const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(1800,1800),mat(0x718b65));ground.rotation.x=-Math.PI/2;ground.position.y=-.16;ground.receiveShadow=true;scene.add(ground);
+const roadMat=mat(0x343b42),sideMat=mat(0xb9b5a9),lineMat=mat(0xe6d7a4),brickMats=[mat(0x9a6548),mat(0xb18a69),mat(0x8e7766),mat(0xc0ad91),mat(0x77766e)];
+function line(points,material,width){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p.x,.015,p.z)));const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(2,points.length*3),width,5,false),material);scene.add(mesh)}
+function textSprite(text,color='#fff',bg='#182536'){const c=document.createElement('canvas'),ctx=c.getContext('2d');c.width=512;c.height=96;ctx.fillStyle=bg;ctx.roundRect(4,4,504,88,12);ctx.fill();ctx.fillStyle=color;ctx.font='bold 34px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text.slice(0,27),256,49);const tex=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));s.scale.set(22,4.2,1);return s}
+function addRoad(obj){const g=obj.geometry||[];if(g.length<2)return;const pts=g.map(p=>project(p.lat,p.lon));const name=(obj.tags&&obj.tags.name)||'';const kind=obj.tags?.highway||'road';const w=kind.includes('primary')?8:kind.includes('secondary')?7:kind.includes('tertiary')?6:kind.includes('residential')?5:kind.includes('service')?3:4;
+const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(p.x,-.08,p.z)));const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(2,pts.length*2),w/2,6,false),roadMat);mesh.receiveShadow=true;scene.add(mesh);
+if(name){const mid=pts[Math.floor(pts.length/2)];const s=textSprite(name.toUpperCase(),'#fff','#273747');s.position.set(mid.x,2.8,mid.z);s.scale.set(18,3.4,1);scene.add(s)}
 }
-function draw(){
- t++;x.fillStyle=night?'#0a1626':'#79a86b';x.fillRect(0,0,W,H);
- // land patches / Polecat Creek
- x.fillStyle=night?'#0e2a22':'#8fbc7a';for(let i=0;i<12;i++){x.beginPath();x.ellipse(W*(i%4)/3,H*(.2+Math.floor(i/4)*.3),W*.22,H*.16,i,0,7);x.fill()}
- x.strokeStyle=night?'#14506e':'#3d9bd6';x.lineWidth=22*devicePixelRatio;x.beginPath();x.moveTo(0,H*.88);
- for(let i=0;i<=10;i++)x.lineTo(W*i/10,H*(.88-Math.sin(i*1.4)*.05));x.stroke();
- x.fillStyle='#dff4ff';x.font=`bold ${15*devicePixelRatio}px Arial`;x.fillText('POLECAT CREEK',W*.72,H*.94);
- // blocks
- for(const b of buildings){
-   const bx=b.x*W,by=70*devicePixelRatio+b.y*(H-90*devicePixelRatio),bw=b.w*W,bh=b.h*H;
-   x.fillStyle=night?`hsl(${210+b.c*40} 35% ${16+b.c*14}%)`:`hsl(${25+b.c*45} 38% ${52+b.c*22}%)`;
-   x.fillRect(bx,by,bw,bh);x.strokeStyle='#0005';x.strokeRect(bx,by,bw,bh);
-   x.fillStyle=night?'#ffd76a':'#ffffff88';
-   for(let wy=by+5*devicePixelRatio;wy<by+bh-4;wy+=10*devicePixelRatio)for(let wx=bx+5*devicePixelRatio;wx<bx+bw-4;wx+=10*devicePixelRatio)if(((wx+wy+b.win*999)|0)%3)x.fillRect(wx,wy,4*devicePixelRatio,4*devicePixelRatio);
- }
- const d=devicePixelRatio;
- // street grid
- for(let i=1;i<8;i++)road(0,H*i/8,W,H*i/8,13*d,i==4?'MAIN STREET':'');
- for(let i=1;i<10;i++)road(W*i/10,64*d,W*i/10,H,12*d,i==5?'DEWEY AVE':'');
- road(W*.18,64*d,W*.18,H,16*d,'LEE AVE');road(0,H*.68,W,H*.68,16*d,'HOBSON AVE');
- // Route 66 diagonal
- road(-50,H*.78,W+50,H*.28,30*d,'ROUTE 66');
- // railroad
- x.strokeStyle='#222';x.lineWidth=5*d;x.beginPath();x.moveTo(0,H*.58);x.lineTo(W,H*.48);x.stroke();
- x.strokeStyle='#aaa';x.lineWidth=1.5*d;for(let i=0;i<60;i++){let px=W*i/60,py=H*(.58-.10*i/60);x.beginPath();x.moveTo(px,py-7*d);x.lineTo(px,py+7*d);x.stroke()}
- // courthouse / landmark
- x.fillStyle=night?'#5b3a24':'#b5764a';x.fillRect(W*.46,H*.43,W*.08,H*.09);
- x.fillStyle='#e8dcc8';x.beginPath();x.moveTo(W*.455,H*.43);x.lineTo(W*.50,H*.385);x.lineTo(W*.545,H*.43);x.fill();
- x.fillStyle='#fff';x.font=`bold ${14*d}px Arial`;x.textAlign='center';x.shadowColor='#000';x.shadowBlur=6;x.fillText('CREEK COUNTY COURTHOUSE',W*.50,H*.545);
- x.font=`bold ${22*d}px Arial`;x.fillText('SAPULPA',W*.50,H*.16);
- x.font=`${14*d}px Arial`;x.fillText('O K L A H O M A',W*.50,H*.19);
- // cars on Route 66 + Main
- for(const car of cars){
-   car.p=(car.p+car.s)%1;let px,py;
-   if(car.lane<3){px=W*car.p;py=H*(.78-.50*car.p)+(car.lane-1)*10*d}
-   else{px=W*((car.p+(car.lane-3)*.33)%1);py=H*.50+(car.lane-4)*9*d}
-   x.fillStyle=car.c;x.save();x.translate(px,py);x.rotate(car.lane<3?-.46:0);x.fillRect(-11*d,-5*d,22*d,10*d);
-   x.fillStyle='#9fd8ff';x.fillRect(-5*d,-3.5*d,10*d,7*d);
-   if(night){x.fillStyle='#ffe89a88';x.beginPath();x.moveTo(11*d,0);x.lineTo(42*d,-8*d);x.lineTo(42*d,8*d);x.fill()}
-   x.restore();
- }
- requestAnimationFrame(draw);
-}draw();
+function addBuilding(obj){const geom=obj.geometry||[];if(geom.length<4)return;const pts=geom.map(p=>project(p.lat,p.lon));const shape=new THREE.Shape();shape.moveTo(pts[0].x,pts[0].z);for(let i=1;i<pts.length;i++)shape.lineTo(pts[i].x,pts[i].z);shape.closePath();
+const tags=obj.tags||{};let levels=Number(tags['building:levels'])||((tags.building==='commercial'||tags.building==='retail')?2:1);levels=Math.max(1,Math.min(levels,8));const h=Number(tags.height)||levels*3.5;const geo=new THREE.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false});geo.rotateX(Math.PI/2);geo.translate(0,h,0);
+const material=tags.shop||tags.building==='commercial'||tags.building==='retail'?brickMats[0]:brickMats[(obj.id%brickMats.length)];const mesh=new THREE.Mesh(geo,material);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);
+const xs=pts.map(p=>p.x),zs=pts.map(p=>p.z),cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2;
+const front=new THREE.Mesh(new THREE.BoxGeometry(Math.max(1,Math.min(7,(Math.max(...xs)-Math.min(...xs))*.5)),1.1,.18),mat(0x302b25));front.position.set(cx,1.6,cz);scene.add(front);
+if(tags.name){const s=textSprite(tags.name);s.position.set(cx,h+2,cz);s.scale.set(18,3.4,1);scene.add(s);named.push({name:tags.name,type:tags.shop?'Shop':tags.amenity?'Place':tags.tourism?'Attraction':'Business',address:address(tags)})}
+}
+function address(t){return [t['addr:housenumber'],t['addr:street']].filter(Boolean).join(' ')}
+const named=[];const all=[];
+function addPoi(obj){const tags=obj.tags||{};if(!tags.name)return;const p=obj.lat!=null?project(obj.lat,obj.lon):(obj.center?project(obj.center.lat,obj.center.lon):null);if(!p)return;const s=textSprite(tags.name,'#fff','#754b28');s.position.set(p.x,4,p.z);s.scale.set(20,3.8,1);scene.add(s);named.push({name:tags.name,type:tags.shop?'Shop':tags.amenity||tags.tourism||'Place',address:address(tags)})}
+function populateList(){const unique=[...new Map(named.map(p=>[p.name,p])).values()];placesEl.innerHTML=unique.length?'<ul>'+unique.slice(0,80).map(p=>'<li><b>'+escapeHtml(p.name)+'</b> <span style="color:#a9bbcb">· '+escapeHtml(String(p.type))+(p.address?' · '+escapeHtml(p.address):'')+'</span></li>').join('')+'</ul>':'No named business points were returned in this map query.'}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function loadMap(){const q='[out:json][timeout:45];(way["building"]('+bounds.south+','+bounds.west+','+bounds.north+','+bounds.east+');way["highway"]('+bounds.south+','+bounds.west+','+bounds.north+','+bounds.east+');node["name"]('+bounds.south+','+bounds.west+','+bounds.north+','+bounds.east+');way["name"]('+bounds.south+','+bounds.west+','+bounds.north+','+bounds.east+'););out body geom;';let data;
+for(const url of ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter']){try{const r=await fetch(url,{method:'POST',body:q,headers:{'Content-Type':'text/plain'}});if(!r.ok)throw Error('HTTP '+r.status);data=await r.json();break}catch(e){loadmsg.textContent='Trying alternate map-data server…'}}
+if(!data)throw Error('Map data service unavailable. Reload to retry.');
+for(const obj of data.elements){if(obj.tags?.highway)addRoad(obj);if(obj.tags?.building)addBuilding(obj);if(obj.type==='node'&&obj.tags?.name)addPoi(obj);if(obj.type==='way'&&obj.tags?.name&&!obj.tags?.highway&&!obj.tags?.building&&obj.geometry?.length){const mid=obj.geometry[Math.floor(obj.geometry.length/2)];addPoi({lat:mid.lat,lon:mid.lon,tags:obj.tags})}}
+populateList();load.classList.add('hidden');status.innerHTML='<b>Downtown Sapulpa · live mapped geometry</b><br>'+data.elements.filter(e=>e.tags?.building).length+' building footprints · '+data.elements.filter(e=>e.tags?.highway).length+' road segments · '+named.length+' named places loaded.<br>Click to capture mouse · WASD move · mouse look · Shift run.'; }
+loadMap().catch(e=>{loadmsg.textContent=e.message+' — map data could not be loaded. Check connection and reload.';status.textContent='Could not load live map data. No invented downtown layout has been substituted.'});
+const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let yaw=0,pitch=0,locked=false;renderer.domElement.addEventListener('click',()=>renderer.domElement.requestPointerLock?.());document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);
+document.addEventListener('mousemove',e=>{if(!locked)return;yaw-=e.movementX*.002;pitch-=e.movementY*.002;pitch=Math.max(-1.2,Math.min(1.2,pitch))});
+const start={x:0,z:30};document.getElementById('reset').onclick=()=>{camera.position.set(start.x,1.7,start.z);yaw=0;pitch=0};
+let night=false;document.getElementById('night').onclick=()=>{night=!night;scene.background.set(night?0x101a2a:0x9bbbd0);scene.fog.color.set(night?0x101a2a:0x9bbbd0);sun.intensity=night?.25:2.1;scene.traverse(o=>{if(o.material?.emissive)o.material.emissive.set(night?0x222222:0x000000)})};
+const held={};document.querySelectorAll('[data-move]').forEach(b=>{const k=b.dataset.move;b.addEventListener('pointerdown',e=>{e.preventDefault();held[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>held[k]=false))});
+function animate(){requestAnimationFrame(animate);const forward=(keys.w||keys.arrowup||held.forward?1:0)-(keys.s||keys.arrowdown||held.back?1:0),side=(keys.d||keys.arrowright||held.right?1:0)-(keys.a||keys.arrowleft||held.left?1:0);const speed=(keys.shift?0.34:0.18);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;camera.position.x+=(-Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed;camera.position.z+=(-Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed;camera.position.y=1.7;renderer.render(scene,camera)}animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
