@@ -1,32 +1,27 @@
-# Downtown Sapulpa — 3D Street Explorer
+# Kali Control Deck
 
-Live site: https://alien-servant.github.io/sap/
+A touch-friendly dashboard and Kali Linux Rolling Codespaces environment for this repository.
 
-The first development area is the **Sapulpa Downtown Historic District**, roughly bounded by Hobson Avenue, Elm Street, Lee Avenue, and Main Street. The experience is intended to grow outward from downtown.
+## Start in GitHub Codespaces
 
-## Current build
+1. Open https://github.com/alien-servant/sap
+2. Choose **Code → Codespaces → Create codespace on main**.
+3. Wait for the container build. It uses the official `kalilinux/kali-rolling` base image and installs the `kali-linux-default` and `kali-tools-top10` metapackages. The image is large and the initial build may take a while.
+4. In the Codespaces terminal, run `python3 server.py`.
+5. Open forwarded port **8000**.
 
-- Browser-based first-person 3D explorer using Three.js.
-- Loads mapped street geometry, building footprints, and named places from OpenStreetMap's Overpass API.
-- Displays available mapped business and landmark names.
-- WASD movement, mouse-look, Shift to move faster, plus touch movement buttons.
-- Day/night toggle and reset-view control.
+## Features
 
-## Accuracy notes
+- Kali Linux Rolling base, updated when the container is built.
+- Kali default collection and Top 10 metapackage.
+- Touch-friendly searchable tool catalog.
+- One-click bounded presets for Nmap top-100 TCP port service discovery, WHOIS, DNS lookup, traceroute, HTTP headers, low-aggression WhatWeb, and SSLScan.
+- Codespaces terminal for the wider installed Kali tool collection.
 
-This is the geographic foundation, not yet a finished photorealistic Street View replica. OpenStreetMap coverage varies: a building footprint does not guarantee its exact height, façade, sign, tenant, or current business status. The first pass uses approximate building heights and materials where detailed tags are unavailable. The next accuracy pass should verify each downtown storefront and landmark against current street-level photographs, official business directories, city GIS/parcel data, and historic documentation. Do not treat unmapped or unverified storefront labels as confirmed.
+The dashboard invokes upstream programs without patching, rewriting, or forking them. A static GitHub Pages site cannot execute Linux programs; run this dashboard inside the Codespaces container.
 
-## Downtown references
+## Authorized use
 
-- [City of Sapulpa — Historic Downtown](https://www.sapulpaok.gov/vnews/display.v/SEC/Departments%7CEconomic%20Development%3E%3EHistoric%20Downtown%20Sapulpa)
-- [Sapulpa Main Street merchant directory](https://www.sapulpamainstreet.com/MainstreetMerchants.html)
-- [Sapulpa Main Street](https://sapulpamainstreet.com/)
-- [Sapulpa Historical Society & Museum](https://www.sapulpahistory.org/)
-- [National Register — Sapulpa Downtown Historic District](https://npgallery.nps.gov/AssetDetail/NRIS/02000975)
-- [OpenStreetMap](https://www.openstreetmap.org/)
+Only assess systems you own or have explicit permission to test. One-click actions are restricted to diagnostic/reconnaissance presets, validate host input, avoid shell execution, and apply time limits. The presence of tools does not grant permission to use them against third-party systems.
 
-## Run locally
-
-Open `index.html` through a local web server (not a `file://` URL), because the page loads ES modules and map data over the network.
-
-GitHub Pages: Settings → Pages → Deploy from a branch → `main` → `/(root)`.
+The Kali default metapackage is broad, but it is not the very large `kali-linux-everything` package set. Install additional official Kali metapackages in the Codespaces terminal if a specialized tool category is needed.
