@@ -87,7 +87,7 @@ const bricks=[brickSet(0),brickSet(1),brickSet(2)];
 const brickMaterials=bricks.map(t=>new THREE.MeshStandardMaterial({map:t.map,bumpMap:t.bump,bumpScale:.07,roughness:.94}));
 const road=asphaltSet();const roadMaterial=new THREE.MeshStandardMaterial({map:road.map,bumpMap:road.bump,bumpScale:.085,roughness:.98});
 const cement=concreteSet();const concreteMaterial=new THREE.MeshStandardMaterial({map:cement.map,bumpMap:cement.bump,bumpScale:.04,roughness:.97});
-const limestoneData=limestoneSet();const limestoneMaterial=new THREE.MeshStandardMaterial({map:limestoneData.map,bumpMap:limestoneData.bump,bumpScale:.035,roughness:.86});
+const limestoneData=limestoneSet();const limestoneMaterial=new THREE.MeshStandardMaterial({map:limestoneData.map,bumpMap:limestoneData.bump,bumpScale:.035,roughness:.86});const limestone=limestoneMaterial;
 const stone=M(0xbdb8ac,.84),paleStone=M(0xd3cdbf,.83),iron=M(0x282c2c,.5,.58),agedIron=M(0x514b42,.72,.42),chrome=M(0xc3c4bf,.25,.82),rubber=M(0x151819,.96);
 const glass=new THREE.MeshPhysicalMaterial({color:0x9bb6c0,roughness:.105,metalness:.28,clearcoat:1,clearcoatRoughness:.08,envMapIntensity:1.65});
 const darkGlass=new THREE.MeshPhysicalMaterial({color:0x263e4c,roughness:.16,metalness:.32,clearcoat:.8,envMapIntensity:1.5});
