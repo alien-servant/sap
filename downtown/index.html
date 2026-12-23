@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"
+    />
+    <title>Sapulpa • Historic Route 66</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      body {
+        margin: 0;
+        background: #171c22;
+        color: white;
+        font: 14px system-ui;
+        overflow: hidden;
+        touch-action: none;
+      }
+      canvas,
+      #frame,
+      main {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      canvas {
+        cursor: grab;
+      }
+      canvas:active {
+        cursor: grabbing;
+      }
+      #frame,
+      main {
+        pointer-events: none;
+      }
+      #frame {
+        background: radial-gradient(ellipse, transparent 46%, #14121a38),
+          linear-gradient(
+            #08111c80,
+            transparent 24%,
+            transparent 72%,
+            #090d15a8
+          );
+      }
+      main {
+        padding: max(24px, env(safe-area-inset-top)) 4vw
+          max(24px, env(safe-area-inset-bottom));
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        text-shadow: 0 2px 8px #1117;
+      }
+      header,
+      footer,
+      section {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      header,
+      footer {
+        justify-content: space-between;
+      }
+      small,
+      b {
+        font: bold 11px monospace;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+      }
+      h1 {
+        font: normal 36px Georgia;
+        margin: 2px 0;
+      }
+      button,
+      dialog {
+        color: white;
+        background: #0f151ada;
+        backdrop-filter: blur(15px);
+        border: 1px solid #ffffff40;
+        border-radius: 24px;
+      }
+      button {
+        font: 600 14px system-ui;
+        min-height: 44px;
+        padding: 0 18px;
+        cursor: pointer;
+        pointer-events: auto;
+      }
+      button:hover,
+      button:active {
+        color: #ffd091;
+        border-color: #ffd091;
+      }
+      #pad {
+        border-radius: 50%;
+        width: 112px;
+        height: 112px;
+        position: relative;
+        background: radial-gradient(circle, #161a1f60 45%, #0c111690);
+        border: 1px solid #fff6;
+        pointer-events: auto;
+        cursor: move;
+      }
+      #stick {
+        position: absolute;
+        left: 33px;
+        top: 33px;
+        width: 44px;
+        height: 44px;
+        background: #ffffff8a;
+        border-radius: 50%;
+        border: 2px solid white;
+        box-shadow: 0 2px 9px #0005;
+      }
+      #loc {
+        font: 24px Georgia;
+        margin-bottom: 6px;
+      }
+      #info {
+        text-align: right;
+      }
+      dialog {
+        touch-action: pan-y;
+        max-height: 90dvh;
+        width: min(410px, 92vw);
+        padding: 24px;
+      }
+      dialog::backdrop {
+        background: #10131760;
+      }
+      dialog button {
+        display: block;
+        width: 100%;
+        margin: 8px 0;
+        text-align: left;
+      }
+      p {
+        line-height: 1.55;
+        color: #ddd;
+      }
+      #close {
+        float: right;
+        border-radius: 50%;
+        width: 44px;
+        padding: 0;
+        text-align: center;
+        margin: 0;
+      }
+      #status {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: #15191e;
+        padding: 25px;
+        text-align: center;
+      }
+      #clean {
+        position: fixed;
+        right: 4vw;
+        bottom: 5vh;
+        opacity: 0.6;
+      }
+      body:has(dialog[open]) {
+        touch-action: pan-y;
+      }
+      body.clean main,
+      body.clean #frame,
+      #clean {
+        display: none;
+      }
+      body.clean #clean {
+        display: block;
+      }
+      body.clean.idle #clean {
+        opacity: 0;
+      }
+      svg {
+        width: 44px;
+        fill: #faf3e3;
+      }
+      #heading {
+        display: inline-block;
+        color: #ffdb91;
+      }
+      @media (max-width: 650px), (max-height: 480px) {
+        h1 {
+          font-size: 26px;
+        }
+        small,
+        b {
+          letter-spacing: 1px;
+          font-size: 10px;
+        }
+        button {
+          padding: 0 13px;
+        }
+        #loc {
+          font-size: 19px;
+        }
+        svg {
+          display: none;
+        }
+        section {
+          gap: 5px;
+        }
+        #info {
+          max-width: 55%;
+        }
+        #tip {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <div id="frame"></div>
+    <main>
+      <header>
+        <section>
+          <svg viewBox="0 0 60 64">
+            <path
+              fill-rule="evenodd"
+              d="M4 3Q16 10 30 2Q44 10 56 3L59 11Q50 19 56 31Q64 51 30 62Q-4 51 4 31Q10 19 1 11ZM7 9Q19 14 30 7Q41 14 53 9L54 11Q46 20 52 33Q57 49 30 58Q3 49 8 33Q14 20 6 11Z"
+            />
+            <text
+              x="30"
+              y="23"
+              font-size="11"
+              text-anchor="middle"
+              font-weight="bold"
+            >
+              US
+            </text>
+            <text
+              x="30"
+              y="47"
+              font-size="28"
+              text-anchor="middle"
+              font-weight="bold"
+            >
+              66
+            </text>
+          </svg>
+          <div>
+            <small>Oklahoma &nbsp; / &nbsp; 66</small>
+            <h1>Sapulpa</h1>
+          </div>
+        </section>
+        <section>
+          <button id="film">▷ Tour</button><button id="menu">Places</button>
+        </section>
+      </header>
+      <footer>
+        <div id="pad" aria-label="Drag to walk"><div id="stick"></div></div>
+        <div id="info">
+          <div id="loc">East Dewey Ave</div>
+          <small id="heading"></small> &nbsp; <small>Drag to look</small>
+          <p id="tip">
+            WASD or arrows to walk &nbsp; · &nbsp; H to hide controls
+          </p>
+        </div>
+      </footer>
+    </main>
+    <button id="clean">Show controls</button>
+    <dialog id="places">
+      <button id="close" aria-label="Close">×</button><small>Route 66</small>
+      <h1>Downtown</h1>
+      <div id="list"></div>
+      <a style="display: block; color: #ffda94; padding: 12px" href="../"
+        >Explore the full city ↗</a
+      ><button id="hide">Hide controls</button>
+      <p>
+        Drag to look around. Move with the thumbstick or arrow keys. Tap the
+        screen to reveal hidden controls.
+      </p>
+      <small>Scene study • 01</small>
+      <p>
+        An artistic reconstruction with approximate distances, generated
+        storefronts and selected real landmarks. Some shop names are fictional.
+      </p>
+    </dialog>
+    <div id="status">Loading downtown Sapulpa…</div>
+    <script>
+      window.onerror = (msg) => {
+        const el = document.getElementById("status");
+        el.style.display = "grid";
+        el.textContent =
+          "Unable to open the 3D scene. " +
+          msg +
+          " Try reloading with WebGL enabled.";
+      };
+    </script>
+    <script src="../three.min.js"></script>
+    <script src="scene.js"></script>
+  </body>
+</html>

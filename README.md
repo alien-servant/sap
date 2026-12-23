@@ -20,3 +20,12 @@ The five map scripts contain the adapted database under the [Open Database Licen
 - [Microsoft US Building Footprints](https://github.com/microsoft/USBuildingFootprints), Oklahoma. Non-intersecting polygons supplement OSM. Simplification and rounding can affect outlines.
 - map0 through map2 contain 11,128 building records as name and polygon. map3 contains 3,251 road records as name, width and line. map4 contains water outlines. Detailed blocks replace selected polygons in world.js.
 - [National Register documentation for the Berryhill Building](https://npgallery.nps.gov/GetAsset/086a6717-dd6c-4e82-a083-479a2afab094) informed the five bays, floor count and dimensions. The model simplifies the upper-floor plan.
+
+
+## [Downtown walk](https://alien-servant.github.io/sap/downtown/)
+
+![Street-level view along Dewey](downtown/preview.jpg)
+
+This separately loaded scene uses a compact, approximate street grid and an 80-second camera tour. Open Places for six viewpoints and a link back to the city map. Walk using the touch stick or WASD. Drag to rotate through 360°. Press H to hide controls.
+
+The storefronts and tree are generated artwork. Shop placements, landmark geometry, scale and spacing are artistic estimates. Location references include [Sapulpa Historical Museum](https://www.sapulpahistory.org/historical-museum.html), [Waite Phillips Station](https://www.greencountryok.com/listing/waite-phillips-filling-station-museum/364/), [Creek County](https://www.creekcountyonline.com/contact-info) and [Sapulpa Main Street](https://www.sapulpamainstreet.com/). The sky, asphalt, concrete and brick textures are compressed versions of Poly Haven CC0 assets [Qwantani Sunset](https://polyhaven.com/a/qwantani_sunset_puresky), [Asphalt 02](https://polyhaven.com/a/asphalt_02), [Concrete Floor 02](https://polyhaven.com/a/concrete_floor_02) and [Red Brick](https://polyhaven.com/a/red_brick).
