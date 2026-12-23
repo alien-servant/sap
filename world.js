@@ -93,7 +93,7 @@ async function build(){
   shader.vertexShader='attribute float fade; varying float strength;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nstrength=fade;');
   shader.fragmentShader='varying float strength;\n'+shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb=mix(vec3(1.,.768,.565),diffuseColor.rgb,strength);')
  };sky.rotation.y=PI+.14;scene.add(sky);
- city();downtown();flush();start()
+ city();downtown();flush();start();fleet.install(scene,renderer).catch(console.error)
 }
 const solids=[],district=(x,z)=>x>-125&&x<373&&Math.abs(z)<128;
 function solid(x,z,w,d){solids.push([x-w/2,z-d/2,x+w/2,z+d/2])}
@@ -279,7 +279,7 @@ function downtown(){
    floor(plain,(left+right)/2,.019,s*.103,right-left,.089,0xd49a3c);
    for(let j=0;j<8;j++)floor(plain,xc+s*(i===0?11:8.6),.017,-6.3+1.8*j,2.8,.54,0xd7d2bb)
   }
-  for(let j=0;j<4;j++)car(left+18+j*21+(rand()-.5)*7,j%2?6.47:-6.47,[0x942e21,0x3a515d,0xe1d9cc,0x313339,0x9f9385][Math.floor(rand()*5)]);
+  if(i===1){for(const [,,x,z,l] of fleet.specs)solid(x,z,l,2.15)}else for(let j=0;j<4;j++)car(left+18+j*21+(rand()-.5)*7,j%2?6.47:-6.47,[0x942e21,0x3a515d,0xe1d9cc,0x313339,0x9f9385][Math.floor(rand()*5)]);
   if(i>=0&&i<3){
    for(let s of [-1,1]){
     let xx=xc+s*7.55;

@@ -414,6 +414,7 @@ let yaw = 0,
   shadowZ = -999;
 const stops = [
   ["Dewey Avenue • Route 66", 118, -4.9, 1.35, 0.105],
+  ...fleet.positions,
   ["Main & Dewey", -4, 1, 1.61, 0.07],
   ["Creek County Courthouse", 252, -6, 2.63, 0.31],
   ["Historical Museum", 113, 95, 2.58, 0.21],
@@ -439,7 +440,8 @@ stops.forEach(([name], i) => {
   button.onclick = () => jump(i);
   $("list").append(button);
 });
-jump(0);
+jump(fleet.initial(stops));
+ window.addEventListener("hashchange",()=>{stop();jump(fleet.initial(stops))});
 $("menu").onclick = () => {
   stop();
   $("places").showModal();
@@ -518,6 +520,7 @@ function lane(v) {
   return Math.abs(v - 100 * Math.round(v / 100));
 }
 function free(x, z) {
+  if(fleet.blocked(x,z)) return false;
   if (
     x < -64 ||
     x > 348 ||
@@ -614,6 +617,8 @@ T.DefaultLoadingManager.onError = (url) => {
   throw Error("Could not load " + url);
 };
 T.DefaultLoadingManager.onLoad = () => {
+  T.DefaultLoadingManager.onLoad = undefined;
+  fleet.install(scene,renderer).catch(console.error);
   scene.traverse((o) => {
     if (o.material?.map) o.material.map.needsUpdate = true;
   });

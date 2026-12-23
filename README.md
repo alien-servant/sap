@@ -29,3 +29,16 @@ The five map scripts contain the adapted database under the [Open Database Licen
 This separately loaded scene uses a compact, approximate street grid and an 80-second camera tour. Open Places for six viewpoints and a link back to the city map. Walk using the touch stick or WASD. Drag to rotate through 360°. Press H to hide controls.
 
 The storefronts and tree are generated artwork. Shop placements, landmark geometry, scale and spacing are artistic estimates. Location references include [Sapulpa Historical Museum](https://www.sapulpahistory.org/historical-museum.html), [Waite Phillips Station](https://www.greencountryok.com/listing/waite-phillips-filling-station-museum/364/), [Creek County](https://www.creekcountyonline.com/contact-info) and [Sapulpa Main Street](https://www.sapulpamainstreet.com/). The sky, asphalt, concrete and brick textures are compressed versions of Poly Haven CC0 assets [Qwantani Sunset](https://polyhaven.com/a/qwantani_sunset_puresky), [Asphalt 02](https://polyhaven.com/a/asphalt_02), [Concrete Floor 02](https://polyhaven.com/a/concrete_floor_02) and [Red Brick](https://polyhaven.com/a/red_brick).
+
+
+## Vehicles on East Dewey
+
+Use Places in Downtown or the location selector in the main scene to walk around three parked vehicles. The cars are visual models with closed doors and fixed wheels. They are separate from the simplified background sedans. The three downloads total about 3 MB and start independently of the streets.
+
+- [Ferrari F40](https://alien-servant.github.io/sap/downtown/#f40) · [Ferrari f40](https://skfb.ly/oRnMV) by Black Snow
+- [McLaren GT](https://alien-servant.github.io/sap/downtown/#gt-2020) · [2020 McLaren GT](https://skfb.ly/psILo) by Ddiaz Design
+- [Lamborghini Urus](https://alien-servant.github.io/sap/downtown/#urus-2019) · [2019 Lamborghini Urus](https://skfb.ly/pqVNU) by Ddiaz Design
+
+All three models are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), via [supercar3d's modified GLBs](https://github.com/supercar3d/supercar_3D_asssets/tree/main/basic). Further changes include scaling, combining meshes, simplifying geometry, compressing textures, adjusting paint and glass, and Meshopt compression. These are artistic models without manufacturer endorsement.
+
+The bundled loader uses [Three.js GLTFLoader r160](THREE-LICENSE.txt) and [Meshoptimizer](cars/MESHOPT-LICENSE.md).
