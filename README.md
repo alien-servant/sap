@@ -42,3 +42,13 @@ Use Places in Downtown or the location selector in the main scene to walk around
 All three models are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), via [supercar3d's modified GLBs](https://github.com/supercar3d/supercar_3D_asssets/tree/main/basic). Further changes include scaling, combining meshes, simplifying geometry, compressing textures, adjusting paint and glass, and Meshopt compression. These are artistic models without manufacturer endorsement.
 
 The bundled loader uses [Three.js GLTFLoader r160](THREE-LICENSE.txt) and [Meshoptimizer](cars/MESHOPT-LICENSE.md).
+
+## Historic facades
+
+[Berryhill](https://alien-servant.github.io/sap/downtown/#berryhill) · [King and Bell](https://alien-servant.github.io/sap/downtown/#bell) · [Courthouse](https://alien-servant.github.io/sap/downtown/#court)
+
+Photographs are resized, projected onto 3D walls with perspective correction and tinted for the scene. Some wires, plants and street furniture are part of the photographs. The adaptations of each photograph retain the license listed for it. The photos represent different years. The building depths, spacing, facade relief and fountain are estimates.
+
+- [BerryhillBuildingSapulpaOk.JPG](https://commons.wikimedia.org/wiki/File:BerryhillBuildingSapulpaOk.JPG) by Melodibit via Wikimedia Commons. Image and adapted Berryhill facade under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+- [Bell and King buildings](https://commons.wikimedia.org/wiki/File:Bell_and_King_buildings_Sapulpa_OK_2026-09-15_14-51-48.jpg) by G. Edward Johnson via Wikimedia Commons, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- [Creek County Courthouse and fountain](https://commons.wikimedia.org/wiki/File:Creek_County_Courthouse_and_fountain_Sapulpa_OK_2026-09-15_10-16-33.jpg) by G. Edward Johnson via Wikimedia Commons, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

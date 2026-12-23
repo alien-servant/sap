@@ -224,35 +224,6 @@ function storefront(x, z, s, w, h, k, title) {
     face(sign, x, y + 0.38, z - s * 0.21, w * 0.87, 0.7, a);
   }
 }
-function court(x, z) {
-  box(0xb9a889, x, 8, z + 10, 40, 16, 18);
-  for (const h of [1, 4.4, 13.6, 15.9])
-    box(cream, x, h, z + 10, 41, 0.42, 19.3);
-  for (let j = -6; j <= 6; j++)
-    for (const y of [2.65, 6.7, 10.7]) {
-      box(cream, x + j * 3, y, z + 1, 1.92, 3, 0.34);
-      box(glass, x + j * 3, y, z + 0.8, 1.62, 2.7, 0.12);
-      box(cream, x + j * 3, y, z + 0.7, 0.08, 2.7, 0.08);
-      box(cream, x + j * 3, y + 0.35, z + 0.7, 1.62, 0.1, 0.08);
-    }
-  for (let j = -2.5; j <= 2.5; j++) {
-    cyl(cream, x + j * 3, 8.8, z - 0.68, 1.05, 9.9);
-    cyl(0xcbb797, x + j * 3, 13.36, z - 0.68, 1.44, 0.65);
-  }
-  box(cream, x, 14.35, z, 19, 1.66, 3.5);
-  face(
-    label("CREEK COUNTY COURTHOUSE", "#d1bfa1", "#3b3225", "Georgia", 13),
-    x,
-    14.35,
-    z - 1.77,
-    17,
-    1.28,
-    pi,
-  );
-  for (let j = 0; j < 6; j++)
-    box(0xbdb296, x, 0.2 + j * 0.15, z - 2.5 + j * 0.32, 18, 0.23, 1.15);
-  box(iron, x, 2.42, z + 0.36, 5, 3.14, 0.2);
-}
 function station(x, z) {
   box(0xe0c492, x, 2.1, z + 8, 13, 4, 7);
   box(0x8b3825, x, 4.25, z + 8, 14, 0.5, 8);
@@ -278,8 +249,9 @@ for (let i = -1; i <= 3; i++)
       for (let j = 0; j < 10; j++) {
         const x = X + (j - 4.5) * 7.6,
           k = (j * 3 + i * 4 + row * 5 + s + 28) % 7;
+        if (road===0 && i===0 && j>=(s===1?6:5)) continue;
         if (i === 2 && road === 0 && s === 1 && j >= 4) {
-          if (j === 7) court(X + 15, z);
+          
           continue;
         }
         if (i === 0 && road === 100 && s === 1 && j >= 7) {
@@ -306,6 +278,7 @@ for (let i = -1; i <= 3; i++)
         );
       }
       for (let j = -2; j <= 2; j++) {
+        if(road===0 && (i===0 && j>=0 || i===2 && s===1 && j>=0))continue;
         lamp(X + j * 17, road + 8.65 * s);
         elm(X + j * 17 + 5, road + 9.1 * s, 5.6 + ((j + 2) % 3));
       }
@@ -400,6 +373,7 @@ for (let x = 33; x < 205; x += 34) {
   }
 }
 bake();
+addHistoricBlock(scene,true);
 let yaw = 0,
   pitch = 0,
   tour = false,
@@ -416,7 +390,9 @@ const stops = [
   ["Dewey Avenue • Route 66", 118, -4.9, 1.35, 0.105],
   ...fleet.positions,
   ["Main & Dewey", -4, 1, 1.61, 0.07],
-  ["Creek County Courthouse", 252, -6, 2.63, 0.31],
+  ["Berryhill",57,-7,2.53,.394],
+  ["King & Bell",65,7,.22,.22],
+  ["Creek County Courthouse", 256, -3, 2.83, 0.19],
   ["Historical Museum", 113, 95, 2.58, 0.21],
   ["Waite Phillips Station", 83, 97, 3.65, 0.09],
   ["Hobson Avenue", 13, -97, 1.88, 0.1],
@@ -440,8 +416,8 @@ stops.forEach(([name], i) => {
   button.onclick = () => jump(i);
   $("list").append(button);
 });
-jump(fleet.initial(stops));
- window.addEventListener("hashchange",()=>{stop();jump(fleet.initial(stops))});
+jump(historicStart(stops));
+ window.addEventListener("hashchange",()=>{stop();jump(historicStart(stops))});
 $("menu").onclick = () => {
   stop();
   $("places").showModal();
@@ -520,6 +496,7 @@ function lane(v) {
   return Math.abs(v - 100 * Math.round(v / 100));
 }
 function free(x, z) {
+  if(x>247&&x<283&&z>9&&z<22)return Math.hypot(x-265,z-16)>4.38;
   if(fleet.blocked(x,z)) return false;
   if (
     x < -64 ||
@@ -529,7 +506,6 @@ function free(x, z) {
     Math.min(lane(x), lane(z)) > 11.38
   )
     return false;
-  if (x > 254 && x < 276 && z > 8.4 && z < 13) return false;
   if (x > 67 && x < 79 && z > 104.8) return false;
   if (Math.abs(z - 100) > 5.8 && z > 100 && x > 60 && x < 89) return false;
   if (lane(z) > 8 && lane(z) < 10) {

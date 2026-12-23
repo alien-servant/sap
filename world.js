@@ -181,47 +181,6 @@ function storefront(x1,x2,s,f,d,id,h){
  }
  if(id>=4)box(x,h*.503,z,w-.28,.12,.45,0x73533d);
 }
-function landmark(x,z,w,d,levels,court){
- let h=4.9+(levels-1)*3.53,bays=court?7:5;
- solid(x,z+d/2,w,d);
- box(x,h/2,z+d/2,w,h,d,court?0xd9cec0:0xffffff,0,court?paving:tan);
- roofDetail(x,h,z+d/2,w,d);
- for(let y of [.4,4.7,h-.42,h])box(x,y,z+d/2,w+.6,.31,d+.6,stone);
- for(let i=0;i<bays;i++){
-  let a=x+w*((i+.5)/bays-.5);
-  box(a,2.38,z-.09,w/bays-.68,3.83,.2,glass);
-  for(let j=-1;j<=1;j++)plane(lobby[i===3&&j===0?2:(i+1)%2],a+j*(w/bays-.8)/3,2.28,z-.247,(w/bays-.8)/3-.06,3.66,PI,court?0xb5afab:0xeeeeee);
-  for(let j=-1;j<=1;j++)box(a+j*1.2,2.38,z-.22,.1,3.9,.08,iron);
-  for(let k=1;k<levels;k++){
-   let y=3.03+3.53*k;
-   for(let j=-1;j<=1;j++){
-    let xx=a+j*(court?1.04:1.48);
-    box(xx,y,z-.07,court?.96:1.37,2.25,.15,0x25303b);
-    plane(panes[(i+k)%3],xx,y,z-.195,court?.91:1.32,2.2,PI);
-    box(xx,y+.55,z-.155,court?.8:1.2,.96,.03,0x596069);
-    box(xx,y-.52,z-.155,court?.8:1.2,.97,.03,rand()<.22?0xb18c60:0x394550);
-   }
-   box(a,y-1.17,z-.21,w/bays-.84,.17,.44,stone)
-  }
- }
- for(let i=0;i<=bays;i++)box(x-w/2+i*w/bays,h/2,z-.15,.56,h,.45,stone);
- for(let s of [-1,1])for(let j=0;j<6;j++)for(let i=1;i<levels;i++){
-  let xx=x+s*(w/2+.04),zz=z+(j+.5)*d/6;
-  for(let t of [-1,1]){
-   plane(panes[(j+i)%3],xx,3.03+3.53*i,zz+t*.72,1.22,2.2,s*PI/2);
-   box(xx,1.87+3.53*i,zz+t*.72,.32,.14,1.31,stone)
-  }
- }
- if(court){
-  for(let i=-5;i<=5;i+=2){
-   pole(x+i*1.37,z-1.86,h-2,.54,stone,1);
-   for(let y of [1.5,h-1.3])box(x+i*1.37,y,z-1.86,1.4,.42,1.4,stone)
-  }
-  for(let i=0;i<9;i++)box(x,.08+i*.16,z-3.8+i*.19,17,.16,4.2-i*.38,stone);
-  box(x,h-.44,z-1.42,17,1.22,3.2,stone)
- }
- plane(label(court?'CREEK COUNTY COURTHOUSE':'B E R R Y H I L L','#dfcdb1','#392a22'),court?x:x+6,court?h-.44:4.17,z-(court?3.06:.56),court?14:5.7,court?1:.86,PI)
-}
 function lamp(x,z){
  pole(x,z,4.58,.069,iron);pole(x,z,.72,.144,iron);
  for(let y of [.14,.72,3.9,4.38,4.99])pole(x,z,.11,y>4?.24:.18,iron,y);
@@ -256,10 +215,12 @@ function car(x,z,col){
 }
 function downtown(){
  for(let x=-143;x<387;x+=10)floor(asphalt,x+5,0,0,10,16,0xb0b4bf,0,5);
- for(let [l,r,s,f,d,ids] of [[15,58,1,12.9,34,[3,4,0,5]],[95,110,1,12.6,29,[7]],[64,110,-1,10.6,34,[6,0,3,2]],[135,181,-1,10,23,[4,5,2,7]],[186,232,-1,12,52,[3,6,1,0]],[149,180,1,12,39,[2,4,5]],[186,232,1,12.5,97,[7,3,6,4]],[256,304,1,12,45,[5,0,6,2]],[256,302,-1,12,47,[0,7,5,3]],[308,339,-1,12,48,[6,4,7]]]){
+ for(let [l,r,s,f,d,ids] of [[15,58,1,12.9,34,[3,4,0,5]],[95,110,1,12.6,29,[7]],[98.5,110,-1,10.6,34,[2]],[135,181,-1,10,23,[4,5,2,7]],[186,232,-1,12,52,[3,6,1,0]],[149,180,1,12,39,[2,4,5]],[186,232,1,12.5,97,[7,3,6,4]],[256,304,1,12,45,[5,0,6,2]],[256,302,-1,12,47,[0,7,5,3]],[308,339,-1,12,48,[6,4,7]]]){
   ids.forEach((id,i)=>storefront(l+i*(r-l)/ids.length,l+(i+1)*(r-l)/ids.length,s,f,d,id,l===95?5.2:8.6+rand()*2.2))
  }
- landmark(79.75,12.56,30.46,29.3,5,false);landmark(330.6,20.3,32.6,29.5,4,true);
+ addHistoricBlock(scene,false);
+ solid(79.75,27.21,30.4,29.3);solid(81.25,-19.6,34.5,18);
+ solid(330.6,40.75,32.6,29.5);solid(330.6,17,8,7);
  for(let i=0;i<4;i++)storefront(15+i*10.25,25.25+i*10.25,-1,11.4,30,[5,3,7,4][i],8.7+i*.17);
  const dewey=label('E  DEWEY  AVE','#155341','#fff','bold 74px Arial');
  for(let i=-1;i<=3;i++){
@@ -269,8 +230,8 @@ function downtown(){
    box((right+left)/2,.038,s*11.13,right-left,.17,6.24,0xe0dfd9,0,paving);
    for(let x=left;x<right;x+=2.4)box(x,.128,s*11,.019,.008,5.8,0x68615a);
    box((left+right)/2,.079,z,right-left,.2,.26,0xbdb7ae);
-   for(let x=left+5;x<right;x+=21)lamp(x,z+s*.5);
-   for(let x=left+12;x<right-3;x+=34)elm(x,z+s*.82,5.1+rand()*2.6);
+   for(let x=left+5;x<right;x+=21)if(!(x>61&&x<99||s>0&&x>309&&x<351))lamp(x,z+s*.5);
+   for(let x=left+12;x<right-3;x+=34)if(!(x>54&&x<108||s>0&&x>307&&x<351))elm(x,z+s*.82,5.1+rand()*2.6);
    let sign=label(['POPLAR ST','MAIN ST','WATER ST','PARK ST','ELM ST'][i+1],'#145643','#fff','bold 76px Arial');
    pole(left+1,z+s*.68,3.54,.046,iron);
    plane(sign,left+1,3.27,z+s*.68,1.55,.28,-PI/2);

@@ -1,4 +1,4 @@
-const stops=[['Dewey Ave',116,-2.8,258,5],['Main Street',-5,4,80,4],['Berryhill',57,-6,132,18],['Water Street',121,17,15,3],['Courthouse',318,-6,156,10],['Lee Avenue',122,120,125,5],['Skyline',185,154,337,-23,82],...fleet.positions.map(([name,x,z,a,b])=>[name,x,z,a*180/Math.PI,b*180/Math.PI])];
+const stops=[['Dewey Ave',116,-2.8,258,5],['Main Street',-5,4,80,4],['Berryhill',64,-7,146,23],['Water Street',121,17,15,3],['Courthouse',321,-3,162,11],['King & Bell',77,7,13,12],['Lee Avenue',122,120,125,5],['Skyline',185,154,337,-23,82],...fleet.positions.map(([name,x,z,a,b])=>[name,x,z,a*180/Math.PI,b*180/Math.PI])];
 let yaw=0,pitch=0,flight=false,tour=false,elapsed=0,last=0,px=0,py=0,keys={},drag,stick,shadowAt=new V(1e4,0,0),p=cam.position;
 const rad=PI/180,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),map=$('map'),ctx=map.getContext('2d');
 function resize(){
@@ -65,8 +65,8 @@ function frame(now){
  renderer.render(scene,cam);requestAnimationFrame(frame)
 }
 function start(){
- resize();jump(fleet.initial(stops));
- window.addEventListener("hashchange",()=>{stop();jump(fleet.initial(stops))});
+ resize();jump(historicStart(stops));
+ window.addEventListener("hashchange",()=>{stop();jump(historicStart(stops))});
  stops.forEach(([name],i)=>$('places').add(new Option(name,i)));
  $('places').onchange=e=>{stop();jump(+e.target.value);map.style.display='none'};
  $('play').onclick=toggleTour;
